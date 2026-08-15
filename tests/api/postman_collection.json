@@ -1,0 +1,64 @@
+{
+  "info": {
+    "name": "InsightFlow AI Business Intelligence Platform API Suite",
+    "description": "Postman API Test Collection covering Next.js API Routes, FastAPI Engine, and Supabase RLS endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check - FastAPI AI Engine",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["health"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Analyze CSV - Python FastAPI Engine",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "multipart/form-data" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "file", "type": "file", "src": "sales_sample.csv" }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/analyze",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "analyze"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Query Supabase Transactions (RLS Enforced)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{USER_JWT_TOKEN}}" }
+        ],
+        "url": {
+          "raw": "https://db.lwmfsegysnhjnvctpago.supabase.co/rest/v1/transactions?select=*",
+          "protocol": "https",
+          "host": ["db", "lwmfsegysnhjnvctpago", "supabase", "co"],
+          "path": ["rest", "v1", "transactions"]
+        }
+      },
+      "response": []
+    }
+  ]
+}
