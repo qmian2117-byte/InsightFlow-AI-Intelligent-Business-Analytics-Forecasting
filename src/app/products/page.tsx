@@ -37,7 +37,7 @@ export default function ProductsPage() {
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {["All", "Top Seller", "Stable", "Low Stock", "Dead Stock"].map((status) => (
             <button
               key={status}

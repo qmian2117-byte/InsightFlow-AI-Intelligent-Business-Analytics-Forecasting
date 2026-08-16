@@ -19,13 +19,22 @@ import {
   Check,
   Zap,
   CreditCard,
-  Crown
+  Crown,
+  Menu,
+  X
 } from "lucide-react";
+
 interface NavbarProps {
   onOpenCommandPalette: () => void;
+  onToggleMobileNav?: () => void;
+  mobileNavOpen?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
+export const Navbar: React.FC<NavbarProps> = ({ 
+  onOpenCommandPalette,
+  onToggleMobileNav,
+  mobileNavOpen = false
+}) => {
   const { user, logout, switchOrganization } = useAuth();
   const [darkMode, setDarkMode] = useState(false);
   const [userDropdown, setUserDropdown] = useState(false);
@@ -45,19 +54,32 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCommandPalette }) => {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-gray-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md transition-colors shadow-subtle">
-      <div className="flex h-16 items-center justify-between px-4 md:px-6">
+      <div className="flex h-16 items-center justify-between px-3 sm:px-4 md:px-6">
         
-        {/* Left: Brand Logo & Workspace Switcher */}
-        <div className="flex items-center gap-4 md:gap-6">
-          <Link href="/dashboard" className="flex items-center gap-2.5 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-500 text-white shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform">
-              <Sparkles className="h-5 w-5" />
+        {/* Left: Hamburger Button, Brand Logo & Workspace Switcher */}
+        <div className="flex items-center gap-2 sm:gap-4 md:gap-6">
+          {/* Mobile Menu Toggle Button */}
+          <button
+            onClick={onToggleMobileNav}
+            className="md:hidden p-2 rounded-xl border border-gray-200 dark:border-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
+            aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
+          >
+            {mobileNavOpen ? (
+              <X className="h-5 w-5 text-gray-700 dark:text-slate-200" />
+            ) : (
+              <Menu className="h-5 w-5 text-gray-700 dark:text-slate-200" />
+            )}
+          </button>
+
+          <Link href="/dashboard" className="flex items-center gap-2 sm:gap-2.5 group">
+            <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-500 text-white shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform shrink-0">
+              <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
             <div className="flex flex-col">
-              <span className="font-extrabold text-gray-900 dark:text-white tracking-tight text-base leading-none">
+              <span className="font-extrabold text-gray-900 dark:text-white tracking-tight text-sm sm:text-base leading-none">
                 Insight<span className="text-blue-600 dark:text-blue-400">Flow</span>
               </span>
-              <span className="text-[10px] font-bold text-gray-400 dark:text-slate-400 tracking-wider uppercase leading-tight mt-0.5">
+              <span className="text-[9px] sm:text-[10px] font-bold text-gray-400 dark:text-slate-400 tracking-wider uppercase leading-tight mt-0.5 hidden xs:block">
                 AI Intelligence
               </span>
             </div>

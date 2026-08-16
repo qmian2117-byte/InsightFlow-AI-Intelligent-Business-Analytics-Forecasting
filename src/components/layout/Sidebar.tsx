@@ -30,9 +30,15 @@ import {
 
 interface SidebarProps {
   collapsed?: boolean;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ collapsed = false }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ 
+  collapsed = false,
+  mobileOpen = false,
+  onCloseMobile
+}) => {
   const pathname = usePathname();
   const { user } = useAuth();
   const isAdmin = user?.role === "Admin";
@@ -56,7 +62,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed = false }) => {
         { href: "/chat", label: "AI BI Chat Assistant", icon: MessageSquare, badge: "New" },
       ]
     },
-
     {
       title: "Predictive Analytics",
       items: [
@@ -80,17 +85,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed = false }) => {
         ...(isAdmin ? [{ href: "/admin", label: "System Admin Panel", icon: ShieldAlert, badge: "Admin" }] : []),
       ]
     }
-
   ];
 
-  return (
-    <aside className={`sticky top-16 h-[calc(100vh-4rem)] border-r border-gray-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm transition-all duration-300 flex flex-col justify-between p-3 overflow-y-auto ${
-      collapsed ? "w-16" : "w-64"
-    }`}>
+  const renderNavContent = (isMobile: boolean = false) => (
+    <div className="flex flex-col justify-between h-full space-y-6">
       <div className="space-y-6">
         {navSections.map((section, sIdx) => (
           <div key={sIdx} className="space-y-1">
-            {!collapsed && (
+            {(!collapsed || isMobile) && (
               <h3 className="px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500 mb-2">
                 {section.title}
               </h3>
@@ -103,18 +105,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed = false }) => {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => {
+                    if (isMobile && onCloseMobile) {
+                      onCloseMobile();
+                    }
+                  }}
                   className={`flex items-center gap-3 px-3 py-2 text-xs font-medium transition-all group ${
                     isActive
                       ? "bg-blue-600 text-white font-semibold shadow-md shadow-blue-500/20 dark:bg-blue-600 rounded-xl"
                       : "text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800/60 hover:text-gray-900 dark:hover:text-white rounded-xl"
                   }`}
-                  title={collapsed ? item.label : undefined}
+                  title={collapsed && !isMobile ? item.label : undefined}
                 >
                   <Icon className={`h-4 w-4 shrink-0 transition-transform group-hover:scale-110 ${
                     isActive ? "text-white" : "text-gray-400 dark:text-slate-400 group-hover:text-blue-500"
                   }`} />
                   
-                  {!collapsed && (
+                  {(!collapsed || isMobile) && (
                     <div className="flex-1 flex items-center justify-between">
                       <span className="truncate">{item.label}</span>
                       {item.badge && (
@@ -140,7 +147,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed = false }) => {
       </div>
 
       {/* Credit Meter Card in Sidebar Footer */}
-      {!collapsed && (
+      {(!collapsed || isMobile) && (
         <div className="mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white border border-slate-800 shadow-sm relative overflow-hidden space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase text-slate-400">Subscription Status</span>
@@ -160,6 +167,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed = false }) => {
           {isFreeTrial && (
             <Link
               href="/billing"
+              onClick={() => {
+                if (isMobile && onCloseMobile) {
+                  onCloseMobile();
+                }
+              }}
               className="w-full mt-1.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition-colors shadow-md"
             >
               <Zap className="h-3.5 w-3.5 fill-slate-950" />
@@ -168,6 +180,63 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed = false }) => {
           )}
         </div>
       )}
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* 1. Desktop Persistent Sidebar */}
+      <aside className={`hidden md:flex sticky top-16 h-[calc(100vh-4rem)] border-r border-gray-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm transition-all duration-300 flex-col justify-between p-3 overflow-y-auto ${
+        collapsed ? "w-16" : "w-64"
+      }`}>
+        {renderNavContent(false)}
+      </aside>
+
+      {/* 2. Mobile Slide-Over Drawer with Backdrop */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          {/* Backdrop Blur Overlay */}
+          <div 
+            className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity animate-in fade-in"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+
+          {/* Drawer Content Panel */}
+          <div className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 shadow-2xl flex flex-col p-4 overflow-y-auto animate-in slide-in-from-left duration-200 z-50">
+            {/* Mobile Drawer Header */}
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-gray-200 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-500 text-white shadow-md">
+                  <Sparkles className="h-4 w-4" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-extrabold text-gray-900 dark:text-white tracking-tight text-sm leading-none">
+                    Insight<span className="text-blue-600 dark:text-blue-400">Flow</span>
+                  </span>
+                  <span className="text-[9px] font-bold text-gray-400 dark:text-slate-400 tracking-wider uppercase leading-tight mt-0.5">
+                    AI Intelligence
+                  </span>
+                </div>
+              </div>
+
+              <button
+                onClick={onCloseMobile}
+                className="p-1.5 rounded-xl border border-gray-200 dark:border-slate-800 text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
+                aria-label="Close menu"
+              >
+                <Lock className="h-0 w-0 hidden" />
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Navigation Sections */}
+            {renderNavContent(true)}
+          </div>
+        </div>
+      )}
+    </>
   );
 };

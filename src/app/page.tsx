@@ -22,7 +22,9 @@ import {
   Star,
   Users,
   CheckCircle2,
-  Lock
+  Lock,
+  Menu,
+  X
 } from "lucide-react";
 
 export default function LandingPage() {
@@ -30,6 +32,7 @@ export default function LandingPage() {
   const [annualBilling, setAnnualBilling] = useState(true);
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'insights' | 'chat'>('dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const faqs = [
     {
@@ -66,6 +69,7 @@ export default function LandingPage() {
             </span>
           </div>
 
+          {/* Desktop Nav Links */}
           <div className="hidden md:flex items-center gap-8 text-xs font-semibold text-slate-300">
             <a href="#features" className="hover:text-blue-400 transition-colors">Features</a>
             <a href="#preview" className="hover:text-blue-400 transition-colors">Interactive Demo</a>
@@ -73,22 +77,23 @@ export default function LandingPage() {
             <a href="#faq" className="hover:text-blue-400 transition-colors">FAQ</a>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {isAuthenticated && user ? (
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-semibold text-slate-300 hidden sm:inline">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <span className="text-xs font-semibold text-slate-300 hidden lg:inline">
                   Signed in as <strong className="text-white">{user.name}</strong>
                 </span>
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all shadow-lg shadow-blue-600/30 hover:scale-105"
+                  className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all shadow-lg shadow-blue-600/30 hover:scale-105"
                 >
-                  <span>Go to Dashboard</span>
+                  <span className="hidden sm:inline">Go to Dashboard</span>
+                  <span className="sm:hidden">Dashboard</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <button
                   onClick={logout}
-                  className="text-xs text-rose-400 hover:underline font-semibold"
+                  className="text-xs text-rose-400 hover:underline font-semibold hidden sm:inline"
                 >
                   Log Out
                 </button>
@@ -97,22 +102,107 @@ export default function LandingPage() {
               <div className="flex items-center gap-2 sm:gap-3">
                 <Link
                   href="/auth/login"
-                  className="text-xs font-semibold text-slate-300 hover:text-white px-3 py-2 transition-colors"
+                  className="text-xs font-semibold text-slate-300 hover:text-white px-2.5 sm:px-3 py-2 transition-colors hidden xs:inline"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/auth/signup"
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all shadow-lg shadow-blue-600/30 hover:scale-105"
+                  className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-all shadow-lg shadow-blue-600/30 hover:scale-105"
                 >
-                  <span>Start Free Trial</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <span>Start Free</span>
+                  <ArrowRight className="h-3.5 w-3.5 hidden xs:inline" />
                 </Link>
               </div>
             )}
+
+            {/* Mobile Hamburger Toggle Button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2 rounded-xl border border-slate-800 text-slate-300 hover:bg-slate-900 transition-colors ml-1"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
 
         </div>
+
+        {/* Mobile Slide-Down Dropdown Menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-slate-800 bg-slate-950/95 backdrop-blur-2xl px-4 py-4 space-y-3 animate-in slide-in-from-top-2 duration-150">
+            <div className="flex flex-col space-y-2 text-sm font-semibold text-slate-300">
+              <a 
+                href="#features" 
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-lg hover:bg-slate-900 hover:text-blue-400 transition-colors"
+              >
+                Features
+              </a>
+              <a 
+                href="#preview" 
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-lg hover:bg-slate-900 hover:text-blue-400 transition-colors"
+              >
+                Interactive Demo
+              </a>
+              <a 
+                href="#pricing" 
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-lg hover:bg-slate-900 hover:text-blue-400 transition-colors"
+              >
+                Pricing Plans
+              </a>
+              <a 
+                href="#faq" 
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-lg hover:bg-slate-900 hover:text-blue-400 transition-colors"
+              >
+                Frequently Asked Questions
+              </a>
+            </div>
+
+            <div className="pt-2 border-t border-slate-800/80 flex flex-col gap-2">
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-center text-xs shadow-md"
+                  >
+                    Open Executive Dashboard
+                  </Link>
+                  <button
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      logout();
+                    }}
+                    className="w-full py-2 rounded-xl text-rose-400 text-xs font-semibold text-center hover:bg-rose-950/20"
+                  >
+                    Log Out Session
+                  </button>
+                </>
+              ) : (
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <Link
+                    href="/auth/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-2.5 rounded-xl border border-slate-800 hover:bg-slate-900 text-center text-xs font-semibold text-slate-300"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/auth/signup"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-center text-xs font-bold text-white shadow-md"
+                  >
+                    Start Free Trial
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* HERO SECTION */}

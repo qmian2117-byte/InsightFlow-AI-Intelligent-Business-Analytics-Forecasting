@@ -59,8 +59,14 @@ function RouteGuard({ children }: { children: React.ReactNode }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const isLandingPage = pathname === "/";
   const isAuthPage = pathname ? pathname.startsWith("/auth") : false;
+
+  // Close mobile sidebar on route changes
+  useEffect(() => {
+    setMobileSidebarOpen(false);
+  }, [pathname]);
 
   return (
     <AuthProvider>
@@ -72,10 +78,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </main>
           ) : (
             <div className="min-h-screen flex flex-col">
-              <Navbar onOpenCommandPalette={() => setCommandPaletteOpen(true)} />
-              <div className="flex flex-1">
-                <Sidebar />
-                <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full overflow-x-hidden">
+              <Navbar 
+                onOpenCommandPalette={() => setCommandPaletteOpen(true)} 
+                onToggleMobileNav={() => setMobileSidebarOpen(!mobileSidebarOpen)}
+                mobileNavOpen={mobileSidebarOpen}
+              />
+              <div className="flex flex-1 relative">
+                <Sidebar 
+                  mobileOpen={mobileSidebarOpen} 
+                  onCloseMobile={() => setMobileSidebarOpen(false)} 
+                />
+                <main className="flex-1 p-3 sm:p-4 md:p-8 max-w-7xl mx-auto w-full overflow-x-hidden min-w-0">
                   {children}
                 </main>
               </div>

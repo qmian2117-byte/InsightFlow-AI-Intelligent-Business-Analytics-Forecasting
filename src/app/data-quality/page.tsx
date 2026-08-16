@@ -87,7 +87,7 @@ export default function DataQualityPage() {
       </div>
 
       {/* Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl border border-slate-800 bg-slate-900 flex items-center justify-between">
           <div>
             <span className="text-xs text-slate-400 block font-semibold">Data Quality Score</span>

@@ -40,7 +40,7 @@ export default function CustomersPage() {
       </div>
 
       {/* Customer KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900">
           <span className="text-xs text-gray-500 dark:text-slate-400">Total Active Customers</span>
           <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">1,420</p>
@@ -78,7 +78,7 @@ export default function CustomersPage() {
                 <p className="text-gray-400 dark:text-slate-500">{seg.count} Active Accounts</p>
               </div>
 
-              <div className="flex items-center gap-6 font-mono text-xs">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-6 font-mono text-xs">
                 <div>
                   <span className="text-[10px] block text-gray-400">Avg LTV</span>
                   <span className="font-bold text-gray-900 dark:text-white">${seg.avgLtv.toLocaleString()}</span>

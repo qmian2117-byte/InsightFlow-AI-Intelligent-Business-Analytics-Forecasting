@@ -158,7 +158,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Controls & Date Timeframe Selector */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center p-1 rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs shadow-subtle">
             {(['7d', '30d', 'quarter', 'year'] as const).map((tf) => (
               <button
